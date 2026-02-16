@@ -23,4 +23,3 @@ src → Código del juego
 ✔ Git inicializado  
 
 Próximo paso: Implementación del código del juego
-
