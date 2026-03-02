@@ -148,9 +148,7 @@ Actualización de pantalla
 
 pygame.quit() y sys.exit()
 
-🎥 10. Video Demostrativo
 
-📌 Agrega aquí tu enlace cuando lo subas a YouTube o Google Drive
 
 📝 11. Conclusiones
 
