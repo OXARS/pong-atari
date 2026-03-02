@@ -3,11 +3,12 @@
 # Autor: Oscar
 # Descripción:
 # Juego tipo Pong usando estructuras
-# lógicas y repetitivas.
+# lógicas, funciones y ciclos repetitivos.
 # =========================================
 
 import pygame
 import sys
+import random
 
 # ---------------------------
 # CONFIGURACIÓN INICIAL
@@ -46,7 +47,6 @@ score1 = 0
 score2 = 0
 WIN_SCORE = 3
 
-# Variable de control (estructura repetitiva)
 running = True
 
 
@@ -54,9 +54,22 @@ running = True
 # FUNCIÓN PARA REINICIAR PELOTA
 # ---------------------------
 def reset_ball():
-    global ball_x, ball_y
+    global ball_x, ball_y, ball_speed_x, ball_speed_y
     ball_x = WIDTH // 2
     ball_y = HEIGHT // 2
+    # Cambiar dirección aleatoriamente
+    ball_speed_x = random.choice([4, -4])
+    ball_speed_y = random.choice([4, -4])
+
+
+# ---------------------------
+# FUNCIÓN PARA MOSTRAR MENSAJE FINAL
+# ---------------------------
+def show_winner(text):
+    message = font.render(text, True, (255, 255, 255))
+    screen.blit(message, (WIDTH // 2 - 100, HEIGHT // 2 - 20))
+    pygame.display.flip()
+    pygame.time.delay(2000)
 
 
 # ===========================
@@ -72,10 +85,8 @@ while running:
     # Captura de teclas
     keys = pygame.key.get_pressed()
 
-    # ---------------------------
-    # MOVIMIENTO DE PALETAS
-    # ---------------------------
-    if keys[pygame.K_w]:      # IF lógico
+    # Movimiento de paletas
+    if keys[pygame.K_w]:
         p1_y -= paddle_speed
 
     if keys[pygame.K_s]:
@@ -87,32 +98,26 @@ while running:
     if keys[pygame.K_DOWN]:
         p2_y += paddle_speed
 
-    # Limitar movimiento dentro de la pantalla
+    # Limitar dentro de pantalla
     p1_y = max(0, min(HEIGHT - paddle_height, p1_y))
     p2_y = max(0, min(HEIGHT - paddle_height, p2_y))
 
-    # ---------------------------
-    # MOVIMIENTO DE PELOTA
-    # ---------------------------
+    # Movimiento de pelota
     ball_x += ball_speed_x
     ball_y += ball_speed_y
 
-    # Rebote superior e inferior (estructura IF + OR)
-    if ball_y <= 0 or ball_y >= HEIGHT:
+    # Rebotes arriba/abajo
+    if ball_y <= 0 or ball_y >= HEIGHT - 8:
         ball_speed_y *= -1
 
-    # ---------------------------
-    # COLISIONES CON PALETAS
-    # ---------------------------
+    # Colisión con paletas
     if ball_x <= 20 and p1_y < ball_y < p1_y + paddle_height:
         ball_speed_x *= -1
 
     if ball_x >= WIDTH - 20 and p2_y < ball_y < p2_y + paddle_height:
         ball_speed_x *= -1
 
-    # ---------------------------
-    # SISTEMA DE PUNTAJE
-    # ---------------------------
+    # Sistema de puntaje
     if ball_x < 0:
         score2 += 1
         reset_ball()
@@ -121,34 +126,37 @@ while running:
         score1 += 1
         reset_ball()
 
-    # ---------------------------
-    # CONDICIÓN DE VICTORIA
-    # ---------------------------
-    if score1 == WIN_SCORE or score2 == WIN_SCORE:
-        print("Juego terminado")
+    # Condición de victoria
+    if score1 == WIN_SCORE:
+        show_winner("Jugador 1 Gana!")
         running = False
 
-    # ---------------------------
-    # DIBUJAR ELEMENTOS
-    # ---------------------------
+    if score2 == WIN_SCORE:
+        show_winner("Jugador 2 Gana!")
+        running = False
+
+    # Dibujar elementos
     screen.fill((0, 0, 0))
 
+    # Paletas
     pygame.draw.rect(screen, (255, 255, 255),
                      (10, p1_y, paddle_width, paddle_height))
 
     pygame.draw.rect(screen, (255, 255, 255),
                      (WIDTH - 20, p2_y, paddle_width, paddle_height))
 
+    # Pelota
     pygame.draw.circle(screen, (255, 255, 255),
                        (ball_x, ball_y), 8)
 
-    # Mostrar puntajes
+    # Puntajes
     text1 = font.render(str(score1), True, (255, 255, 255))
     text2 = font.render(str(score2), True, (255, 255, 255))
 
     screen.blit(text1, (WIDTH // 4, 20))
     screen.blit(text2, (WIDTH * 3 // 4, 20))
 
+    # Actualizar pantalla
     pygame.display.flip()
     clock.tick(FPS)
 
